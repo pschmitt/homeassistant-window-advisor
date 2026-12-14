@@ -43,6 +43,25 @@ copy `custom_components/window_advisor/` into Home Assistant's
 |-------|-------------|
 | [Window advice](docs/advice.md) | Forecast rules, room entities and whole-home behavior |
 
+## Nix
+
+The flake packages the integration for NixOS. Add it to
+`services.home-assistant.customComponents`:
+
+```nix
+{
+  inputs.window-advisor.url = "github:pschmitt/homeassistant-window-advisor";
+
+  # in a NixOS module
+  services.home-assistant.customComponents = [
+    inputs.window-advisor.packages.${pkgs.stdenv.hostPlatform.system}.window_advisor
+  ];
+}
+```
+
+Or apply `inputs.window-advisor.overlays.default` and use
+`pkgs.home-assistant-custom-components.window_advisor`.
+
 ## License
 
 [GPL-3.0](LICENSE).
