@@ -128,6 +128,30 @@ class AggregateAdvice:
     todo: str
     todo_next: str
     rooms: tuple[str, ...]
+    # Subset of ``rooms`` listed because of stale air (CO2); the rest is
+    # temperature driven.
+    co2_rooms: tuple[str, ...] = ()
+
+    @property
+    def reason(self) -> str:
+        """Why the advice is given: ``co2``, ``temperature``, ``mixed`` or ``none``."""
+        if not self.rooms:
+            return "none"
+        if len(self.co2_rooms) == len(self.rooms):
+            return "co2"
+        return "temperature" if not self.co2_rooms else "mixed"
+
+    @property
+    def reason_message(self) -> str:
+        """Human-readable reason, e.g. ``💨 Stale air (CO₂): Office``."""
+        temp_rooms = [room for room in self.rooms if room not in self.co2_rooms]
+        parts = []
+        if self.co2_rooms:
+            parts.append(f"💨 Stale air (CO₂): {', '.join(self.co2_rooms)}")
+        if temp_rooms:
+            label = "Temperature" if not self.co2_rooms else f"Temperature: {', '.join(temp_rooms)}"
+            parts.append(f"🌡️ {label}")
+        return "\n".join(parts)
 
     @property
     def primary_info(self) -> str:
@@ -441,10 +465,12 @@ def evaluate_aggregate(
     else:
         todo_next = f"{opposite.capitalize()}: not anytime soon"
 
+    co2_names = {room.name for room in rooms if room.co2_high}
     return AggregateAdvice(
         problem=bool(need),
         advice=target,
         todo=todo,
         todo_next=todo_next,
         rooms=need,
+        co2_rooms=tuple(name for name in need if name in co2_names and target == ACTION_OPEN),
     )

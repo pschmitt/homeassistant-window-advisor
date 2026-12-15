@@ -48,7 +48,9 @@ latter is `nothing` if the window is already in the desired state.
 
 The whole-home `binary_sensor.window_advisor` takes a majority vote across
 rooms and includes `advice`, `todo`, `todo_next`, `primary_info`,
-`secondary_info` and `rooms` attributes. `sensor.open_windows` counts open
+`secondary_info` and `rooms` attributes, plus `reason` (`co2`, `temperature`,
+`mixed` or `none`), a human-readable `reason_message` and `co2_rooms` (the
+listed rooms that are advised because of stale air). `sensor.open_windows` counts open
 windows and provides a readable `message`.
 
 ## Avoiding alert fatigue

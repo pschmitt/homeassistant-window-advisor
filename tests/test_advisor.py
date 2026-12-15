@@ -266,3 +266,25 @@ def test_aggregate_co2_wins_vote() -> None:
     result = advisor.evaluate_aggregate(rooms, NOW, ignore_idle_rooms=True)
     assert result.advice == "open"
     assert result.rooms == ("C",)
+
+
+def test_aggregate_reason() -> None:
+    temp = advisor.RoomStatus("A", "off", "open", "All good", "All good")
+    stale = advisor.RoomStatus("B", "off", "open", "All good", "All good", co2_high=True)
+    only_temp = advisor.evaluate_aggregate([temp], NOW, ignore_idle_rooms=True)
+    assert (only_temp.reason, only_temp.reason_message) == (
+        "temperature",
+        "\U0001f321\ufe0f Temperature",
+    )
+    only_co2 = advisor.evaluate_aggregate([stale], NOW, ignore_idle_rooms=True)
+    assert only_co2.reason == "co2"
+    assert only_co2.co2_rooms == ("B",)
+    assert only_co2.reason_message == "\U0001f4a8 Stale air (CO\u2082): B"
+    mixed = advisor.evaluate_aggregate([temp, stale], NOW, ignore_idle_rooms=True)
+    assert mixed.reason == "mixed"
+    assert mixed.reason_message.splitlines() == [
+        "\U0001f4a8 Stale air (CO\u2082): B",
+        "\U0001f321\ufe0f Temperature: A",
+    ]
+    nothing = advisor.evaluate_aggregate([advisor.RoomStatus("A", "on", "open", "x", "x")], NOW)
+    assert nothing.reason == "none"
